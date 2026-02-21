@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="TOMBİK - Sesli Robot Asistan">
+    <meta name="theme-color" content="#0a1628">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="google-site-verification" content="KHjmLnd2By6T7HHet3vcFU-xStmTqQMJ9prkqQBIy_U" />
+    <title>TOMBİK</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon-512.svg">
+    <link rel="apple-touch-icon" href="icon-512.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Browser Compatibility Warning (hidden by default) -->
+    <div class="browser-warning" id="browserWarning" style="display:none;">
+        <div class="browser-warning-card">
+            <span class="warn-icon">⚠️</span>
+            <h2>Tarayıcı Uyarısı</h2>
+            <p>TOMBİK bu tarayıcıda sorunsuz çalışmayabilir. Lütfen Google Chrome'da açın.</p>
+            <a class="open-chrome-btn" id="openChromeBtn" href="#">Chrome'da Aç</a>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer">
+        <header class="header">
+            <h1 class="logo">TOMBİK</h1>
+            <div class="header-actions">
+                <button class="nav-btn admin-nav-btn" id="adminNavBtn" title="Admin Paneli"
+                    style="background:linear-gradient(135deg,rgba(255,193,7,0.2),rgba(255,152,0,0.15));border:1px solid rgba(255,193,7,0.5);color:#ffc107;font-weight:600;">🛡️
+                    Admin</button>
+                <button class="nav-btn download-btn" id="downloadBtn" title="İndir">📲 İndir</button>
+                <a href="settings.html" class="nav-btn" title="Ayarlar">🔧 Ayarlar</a>
+                <a href="contact.html" class="nav-btn" title="İletişim" id="contactNavBtn" style="position:relative;">💬
+                    İletişim<span class="nav-unread-badge" id="contactBadge" style="display:none;"></span></a>
+                <button class="logout-btn" id="logoutBtn" title="Çıkış">🚪 Çıkış</button>
+            </div>
+        </header>
+
+        <div class="robot-container">
+            <div class="robot-face" id="robotFace">
+                <div class="robot-antenna">
+                    <div class="antenna-ball"></div>
+                </div>
+                <div class="robot-inner">
+                    <div class="eyes">
+                        <div class="eye">
+                            <div class="pupil"></div>
+                        </div>
+                        <div class="eye">
+                            <div class="pupil"></div>
+                        </div>
+                    </div>
+                    <div class="mouth" id="robotMouth"></div>
+                    <div class="cheeks">
+                        <div class="cheek"></div>
+                        <div class="cheek"></div>
+                    </div>
+                </div>
+                <span class="robot-name">TOMBİK</span>
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Hazır</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('saat kaç', false)">🕐 Saat</button>
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('bugün hangi gün', false)">📅
+                Gün</button>
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('zar at', false)">🎲 Zar</button>
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('fıkra anlat', false)">😂 Şaka</button>
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('youtube aç', false)">▶️
+                YouTube</button>
+            <button class="quick-btn" onclick="window.tombikApp.handleUserInput('hava durumu', false)">🌤️ Hava</button>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-avatar">T</div>
+                    <div class="message-content">
+                        <p>Merhaba! Ben TOMBİK 🤖 Sana nasıl yardımcı olabilirim?</p>
+                        <span class="tip-text">Mikrofona dokun veya mesaj yaz</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" class="message-input" placeholder="Mesaj yaz..."
+                    autocomplete="off">
+                <button class="send-btn" id="sendBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
+                </button>
+            </div>
+            <button class="mic-btn" id="micBtn" title="Sesli konuş">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Listening Overlay -->
+    <div class="listening-overlay" id="listeningOverlay">
+        <div class="listening-content">
+            <div class="listening-animation">
+                <span class="wave"></span>
+                <span class="wave"></span>
+                <span class="wave"></span>
+                <span class="wave"></span>
+                <span class="wave"></span>
+            </div>
+            <p>Dinliyorum...</p>
+            <button class="stop-listening-btn" id="stopListeningBtn">Durdur</button>
+        </div>
+    </div>
+
+    <!-- Download Modal -->
+    <div class="download-modal-overlay" id="downloadModal">
+        <div class="download-modal">
+            <span class="modal-icon">🤖</span>
+            <h2>TOMBİK'i İndir</h2>
+            <p>TOMBİK'i telefonuna veya bilgisayarına yükle!</p>
+            <div class="download-options">
+                <button class="download-option-btn primary-dl" id="installPwaBtn">📥 Uygulamayı Yükle (Ana
+                    Ekran)</button>
+                <button class="download-option-btn secondary-dl" id="copyLinkBtn">🔗 Linki Kopyala</button>
+            </div>
+            <button class="close-modal-btn" id="closeDownloadModal">Kapat</button>
+        </div>
+    </div>
+
+    <!-- Photo Viewer -->
+    <div class="photo-viewer-overlay" id="photoViewer">
+        <img id="photoViewerImg" src="" alt="Fotoğraf">
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div class="admin-password-overlay" id="adminPasswordOverlay">
+        <div class="admin-password-modal">
+            <span class="admin-pw-icon">🛡️</span>
+            <h2>Admin Girişi</h2>
+            <p>Devam etmek için admin şifresini giriniz.</p>
+            <input type="password" id="adminPasswordInput" class="admin-pw-input" placeholder="Şifre girin..."
+                autocomplete="off">
+            <div class="admin-pw-error" id="adminPwError"></div>
+            <div class="admin-pw-buttons">
+                <button class="admin-pw-btn confirm" id="adminPwConfirm">Giriş</button>
+                <button class="admin-pw-btn cancel" id="adminPwCancel">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-overlay-content">
+            <div class="admin-overlay-header">
+                <h2>⚙️ Admin Paneli</h2>
+                <button class="admin-close-btn" id="adminCloseBtn">✕</button>
+            </div>
+
+            <div class="admin-tabs" id="adminTabs">
+                <button class="admin-tab active" data-tab="users">👥 Kullanıcılar</button>
+                <button class="admin-tab" data-tab="messages">💬 Mesajlar</button>
+                <button class="admin-tab" data-tab="vocabulary">📖 Kelime/Komut</button>
+                <button class="admin-tab" data-tab="photos">🖼️ Resimler</button>
+            </div>
+
+            <!-- Users Panel -->
+            <div class="admin-panel-section active" id="adminPanelUsers">
+                <h3>👥 Kayıtlı Kullanıcılar</h3>
+                <div id="adminUsersList" class="admin-list"></div>
+            </div>
+
+            <!-- Messages Panel -->
+            <div class="admin-panel-section" id="adminPanelMessages">
+                <h3>💬 İletişim Mesajları</h3>
+                <div id="adminMessagesList" class="admin-list"></div>
+                <div id="adminMsgReplySection" style="display:none;">
+                    <h4 id="adminMsgReplyTitle">💬 Sohbet</h4>
+                    <button class="admin-back-btn" id="adminMsgBackBtn">← Geri</button>
+                    <div id="adminMsgReplyChat" class="admin-chat-view"></div>
+                    <div class="admin-reply-input-area">
+                        <input class="admin-reply-input" id="adminMsgReplyInput" placeholder="Cevap yaz..."
+                            autocomplete="off">
+                        <button class="admin-reply-send" id="adminMsgReplySend">📤</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vocabulary Panel -->
+            <div class="admin-panel-section" id="adminPanelVocabulary">
+                <h3>📖 Kelime / Komut Ekle</h3>
+                <div class="admin-form-group">
+                    <input class="admin-form-input" id="adminVocabTrigger" placeholder="Tetikleyici kelime(ler)">
+                    <input class="admin-form-input" id="adminVocabResponse" placeholder="TOMBİK yanıtı">
+                    <button class="admin-form-btn" id="adminVocabAddBtn">➕ Ekle</button>
+                </div>
+                <h4>📋 Mevcut Kelimeler</h4>
+                <div id="adminVocabList" class="admin-list"></div>
+            </div>
+
+            <!-- Photos Panel -->
+            <div class="admin-panel-section" id="adminPanelPhotos">
+                <h3>🖼️ Resim Ekle (URL)</h3>
+                <div class="admin-form-group">
+                    <input class="admin-form-input" id="adminPhotoName" placeholder="Resim adı (örn: messi)">
+                    <input class="admin-form-input" id="adminPhotoUrl" placeholder="Resim URL'si">
+                    <button class="admin-form-btn" id="adminPhotoAddBtn">➕ Resim Ekle</button>
+                </div>
+                <h4>📋 Yüklenen Resimler</h4>
+                <div id="adminPhotosList" class="admin-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="speech.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

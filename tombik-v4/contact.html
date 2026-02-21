@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="TOMBİK - İletişim">
+    <meta name="theme-color" content="#0a1628">
+    <title>TOMBİK - İletişim</title>
+    <link rel="icon" type="image/svg+xml" href="icon-512.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="contact-container">
+        <header class="header">
+            <h1 class="logo">TOMBİK</h1>
+            <div class="header-actions">
+                <a href="index.html" class="nav-btn">🏠 Ana Sayfa</a>
+            </div>
+        </header>
+
+        <h2 style="font-size:1.2rem; margin: 1rem 0; color: var(--secondary);">💬 İletişim</h2>
+
+        <!-- Chat View -->
+        <div class="contact-chat" id="contactChat"></div>
+
+        <!-- Message Input -->
+        <div class="contact-input-area">
+            <input type="text" id="contactInput" class="contact-msg-input" placeholder="Mesajınızı yazın..."
+                autocomplete="off">
+            <button class="contact-send-btn" onclick="sendContactMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = localStorage.getItem('tombik_current_user');
+
+        // Auth check
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        // Apply theme
+        try {
+            const settings = JSON.parse(localStorage.getItem('tombik_settings') || '{}');
+            if (settings.theme === 'light') document.body.classList.add('light-theme');
+        } catch (e) { }
+
+        // Load and render conversation
+        function loadConversation() {
+            const chatContainer = document.getElementById('contactChat');
+            let conversations = {};
+            try { conversations = JSON.parse(localStorage.getItem('tombik_contact_conversations') || '{}'); }
+            catch { conversations = {}; }
+
+            const msgs = conversations[currentUser] || [];
+
+            // Mark admin messages as read by user
+            let hasUnread = false;
+            if (conversations[currentUser]) {
+                conversations[currentUser] = conversations[currentUser].map(m => {
+                    if (m.from === 'admin' && !m.readByUser) {
+                        hasUnread = true;
+                        m.readByUser = true;
+                    }
+                    return m;
+                });
+                if (hasUnread) {
+                    localStorage.setItem('tombik_contact_conversations', JSON.stringify(conversations));
+                }
+            }
+
+            if (msgs.length === 0) {
+                chatContainer.innerHTML = '<div class="contact-empty">💬 Henüz mesaj yok. Bize yazmaya başlayın!</div>';
+                return;
+            }
+
+            chatContainer.innerHTML = msgs.map(m => {
+                const time = m.date ? new Date(m.date).toLocaleString('tr-TR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+                const isAdmin = m.from === 'admin';
+                return `
+                    <div class="contact-msg ${isAdmin ? 'from-admin' : 'from-user'}">
+                        <div class="contact-msg-bubble">
+                            <span class="contact-msg-sender">${isAdmin ? '🛡️ Destek' : '👤 Ben'}</span>
+                            <span class="contact-msg-text">${escapeHtml(m.text)}</span>
+                            <span class="contact-msg-time">${time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function sendContactMessage() {
+            const input = document.getElementById('contactInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            let conversations = {};
+            try { conversations = JSON.parse(localStorage.getItem('tombik_contact_conversations') || '{}'); }
+            catch { conversations = {}; }
+
+            if (!conversations[currentUser]) conversations[currentUser] = [];
+
+            conversations[currentUser].push({
+                from: 'user',
+                text: text,
+                date: new Date().toISOString(),
+                readByAdmin: false,
+                readByUser: true
+            });
+
+            localStorage.setItem('tombik_contact_conversations', JSON.stringify(conversations));
+            input.value = '';
+            loadConversation();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter key
+        document.getElementById('contactInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendContactMessage();
+        });
+
+        // Init
+        loadConversation();
+
+        // Auto-refresh every 3 seconds for new admin replies
+        setInterval(loadConversation, 3000);
+    </script>
+</body>
+
+</html>

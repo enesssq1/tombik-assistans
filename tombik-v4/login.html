@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="TOMBİK - Sesli Robot Asistan | Giriş">
+    <meta name="theme-color" content="#0a1628">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>TOMBİK - Giriş</title>
+    <link rel="icon" type="image/svg+xml" href="icon-512.svg">
+    <link rel="apple-touch-icon" href="icon-512.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Snow Container -->
+    <div class="snow-container" id="snowContainer"></div>
+
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-logo">
+                <span class="robot-emoji">🤖</span>
+                <h1>TOMBİK</h1>
+                <p>Sesli Robot Asistan</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="registerTab" onclick="switchTab('register')">Kayıt Ol</button>
+                <button class="auth-tab" id="loginTab" onclick="switchTab('login')">Giriş Yap</button>
+            </div>
+
+            <!-- Register Form -->
+            <div class="auth-form active" id="registerForm">
+                <div class="form-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="regUsername" placeholder="Kullanıcı adınızı girin" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="regPassword" placeholder="Şifrenizi girin">
+                </div>
+                <button class="auth-submit" onclick="register()">✨ Kayıt Ol</button>
+                <div class="auth-error" id="regError"></div>
+            </div>
+
+            <!-- Login Form -->
+            <div class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="loginUsername" placeholder="Kullanıcı adınızı girin" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="loginPassword" placeholder="Şifrenizi girin">
+                </div>
+                <button class="auth-submit" onclick="login()">🚀 Giriş Yap</button>
+                <div class="auth-error" id="loginError"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        (function () {
+            const currentUser = localStorage.getItem('tombik_current_user');
+            if (currentUser) {
+                window.location.href = 'index.html';
+            }
+        })();
+
+        // Snow Effect
+        function createSnow() {
+            const container = document.getElementById('snowContainer');
+            const snowChars = ['❄', '❅', '❆', '✦', '✧', '·'];
+
+            function addSnowflake() {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (0.5 + Math.random() * 1.2) + 'rem';
+                flake.style.opacity = 0.3 + Math.random() * 0.7;
+                flake.style.animationDuration = (5 + Math.random() * 10) + 's';
+                flake.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(flake);
+
+                flake.addEventListener('animationend', () => flake.remove());
+                setTimeout(() => { if (flake.parentNode) flake.remove(); }, 16000);
+            }
+
+            // Initial burst
+            for (let i = 0; i < 30; i++) {
+                setTimeout(addSnowflake, i * 100);
+            }
+
+            // Continuous
+            setInterval(addSnowflake, 300);
+        }
+
+        createSnow();
+
+        // Tab switching
+        function switchTab(tab) {
+            document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+            document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+            document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+            document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+            document.getElementById('regError').textContent = '';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        // Get users
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem('tombik_users') || '[]'); }
+            catch { return []; }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('tombik_users', JSON.stringify(users));
+        }
+
+        // Register
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const errorEl = document.getElementById('regError');
+
+            if (!username || !password) {
+                errorEl.textContent = '⚠️ Kullanıcı adı ve şifre gerekli!';
+                return;
+            }
+
+            if (username.length < 3) {
+                errorEl.textContent = '⚠️ Kullanıcı adı en az 3 karakter olmalı!';
+                return;
+            }
+
+            if (password.length < 3) {
+                errorEl.textContent = '⚠️ Şifre en az 3 karakter olmalı!';
+                return;
+            }
+
+            const users = getUsers();
+            const exists = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+            if (exists) {
+                errorEl.textContent = '⚠️ Bu kullanıcı adı zaten alınmış!';
+                return;
+            }
+
+            users.push({
+                username: username,
+                password: password,
+                registeredAt: new Date().toISOString()
+            });
+
+            saveUsers(users);
+            errorEl.textContent = '';
+
+            // Switch to login tab
+            switchTab('login');
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').textContent = '✅ Kayıt başarılı! Şimdi giriş yapın.';
+            document.getElementById('loginError').style.color = '#00cc66';
+
+            setTimeout(() => {
+                document.getElementById('loginError').style.color = '';
+            }, 3000);
+        }
+
+        // Login
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorEl = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorEl.style.color = '';
+                errorEl.textContent = '⚠️ Kullanıcı adı ve şifre gerekli!';
+                return;
+            }
+
+            const users = getUsers();
+            const user = users.find(u =>
+                u.username.toLowerCase() === username.toLowerCase() && u.password === password
+            );
+
+            if (!user) {
+                errorEl.style.color = '';
+                errorEl.textContent = '⚠️ Kullanıcı adı veya şifre hatalı!';
+                return;
+            }
+
+            // Save current user session
+            localStorage.setItem('tombik_current_user', user.username);
+            window.location.href = 'index.html';
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const regForm = document.getElementById('registerForm');
+                if (regForm.classList.contains('active')) {
+                    register();
+                } else {
+                    login();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOMBİK - Admin</title>
+    <link rel="icon" type="image/svg+xml" href="icon-512.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Sayfaya direkt girildiğinde şifre kontrolü
+        (function () {
+            const session = localStorage.getItem('admin_session');
+            const now = Date.now();
+
+            // Eğer son 5 dakika içinde başarılı giriş yapılmadıysa sor
+            if (!session || (now - parseInt(session)) > 300000) {
+                const p = prompt('Güvenlik için lütfen Admin Şifresini giriniz:');
+                if (p === 'enes1234') {
+                    localStorage.setItem('admin_session', Date.now());
+                } else {
+                    alert('Hatalı şifre! Ana sayfaya yönlendiriliyorsunuz.');
+                    window.location.href = 'index.html';
+                }
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="admin-container" id="adminPanel">
+        <header class="header">
+            <h1 class="logo">TOMBİK</h1>
+            <div class="header-actions">
+                <a href="index.html" class="nav-btn">🏠 Ana Sayfa</a>
+            </div>
+        </header>
+
+        <h2 style="font-size:1.2rem; margin: 1rem 0; color: var(--secondary);">⚙️ Admin Paneli</h2>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="switchAdminTab('users')">👥 Kullanıcılar</button>
+            <button class="admin-tab" onclick="switchAdminTab('messages')">💬 Mesajlar</button>
+            <button class="admin-tab" onclick="switchAdminTab('vocabulary')">📖 Kelime/Komut</button>
+            <button class="admin-tab" onclick="switchAdminTab('photos')">🖼️ Resimler</button>
+        </div>
+
+        <!-- Users Panel -->
+        <div class="admin-panel active" id="panel-users">
+            <div class="admin-section">
+                <h3>👥 Kayıtlı Kullanıcılar</h3>
+                <div id="usersList"></div>
+            </div>
+            <div class="admin-section" id="userChatSection" style="display:none;">
+                <h3 id="userChatTitle">💬 Sohbet Geçmişi</h3>
+                <button class="admin-btn-action" onclick="closeUserChat()"
+                    style="margin-bottom:1rem;background:rgba(255,255,255,0.1);color:var(--text-secondary);border:1px solid var(--border);">←
+                    Geri</button>
+                <div id="userChatMessages" class="admin-chat-view"></div>
+            </div>
+        </div>
+
+        <!-- Messages Panel -->
+        <div class="admin-panel" id="panel-messages">
+            <div class="admin-section">
+                <h3>💬 İletişim Mesajları</h3>
+                <div id="messagesList"></div>
+            </div>
+            <div class="admin-section" id="adminReplySection" style="display:none;">
+                <h3 id="adminReplyTitle">💬 Sohbet</h3>
+                <button class="admin-btn-action" onclick="closeAdminReply()"
+                    style="margin-bottom:1rem;background:rgba(255,255,255,0.1);color:var(--text-secondary);border:1px solid var(--border);">←
+                    Geri</button>
+                <div id="adminReplyChat" class="admin-chat-view"></div>
+                <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+                    <input class="admin-input" id="adminReplyInput" placeholder="Cevap yaz..." style="margin-bottom:0;">
+                    <button class="admin-btn-action" onclick="sendAdminReply()">📤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vocabulary Panel -->
+        <div class="admin-panel" id="panel-vocabulary">
+            <div class="admin-section">
+                <h3>📖 Kelime / Komut Ekle</h3>
+                <input class="admin-input" id="vocabTrigger" placeholder="Tetikleyici kelime(ler)">
+                <input class="admin-input" id="vocabResponse" placeholder="TOMBİK yanıtı">
+                <button class="admin-btn-action" onclick="addVocabulary()">➕ Ekle</button>
+            </div>
+            <div class="admin-section">
+                <h3>📋 Mevcut Kelimeler</h3>
+                <div id="vocabList"></div>
+            </div>
+        </div>
+
+        <!-- Photos Panel -->
+        <div class="admin-panel" id="panel-photos">
+            <div class="admin-section">
+                <h3>🖼️ Resim Ekle (URL)</h3>
+                <input class="admin-input" id="photoName" placeholder="Resim adı (örn: messi)">
+                <input class="admin-input" id="photoUrl" placeholder="Resim URL'si">
+                <button class="admin-btn-action" onclick="addPhoto()">➕ Resim Ekle</button>
+            </div>
+            <div class="admin-section">
+                <h3>📋 Yüklenen Resimler</h3>
+                <div id="photosList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

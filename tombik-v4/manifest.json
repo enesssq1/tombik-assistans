@@ -1,0 +1,18 @@
+{
+  "name": "TOMBİK - Sesli Robot Asistan",
+  "short_name": "TOMBİK",
+  "description": "TOMBİK sesli robot asistanınız",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1628",
+  "theme_color": "#0a1628",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
